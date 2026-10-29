@@ -74,3 +74,22 @@ The motivating research used a physics-based synthetic land-surface-temperature 
 ## License
 
 MIT License
+
+
+ShadeSignal
+│
+├── Real public data
+│   ├── NASA MODIS LST — heat
+│   ├── USDA Tree Canopy — canopy
+│   └── CDC/ATSDR SVI — vulnerability
+│
+├── Python processing
+│   └── 1,765 Arizona census tracts
+│
+├── Next.js + MapLibre
+│   └── statewide interactive explorer
+│
+└── Decision support
+    ├── switch indicators
+    ├── inspect census tracts
+    └── compare up to 3 candidates
