@@ -218,3 +218,33 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# ==================================================
+# ShadeSignal - Next.js
+# ==================================================
+
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+
+# Next.js local environment files
+web/.env*
+!web/.env.example
+
+# ==================================================
+# ShadeSignal - Large/raw geospatial data
+# ==================================================
+
+# Downloaded source rasters
+data-processing/raw/nasa_lst_2023/
+data-processing/raw/*.tif
+
+# Generated raster products
+data-processing/processed/*.tif
+
+# ==================================================
+# OS files
+# ==================================================
+
+.DS_Store
+Thumbs.db
