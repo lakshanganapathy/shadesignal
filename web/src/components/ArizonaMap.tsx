@@ -15,15 +15,33 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 setWorkerUrl("/maplibre-gl-worker.mjs");
 
-type ViewMode = "heat" | "canopy" | "vulnerability";
+type ViewMode =
+  | "heat"
+  | "canopy"
+  | "vulnerability"
+  | "priority";
 
-type SelectedArea = {
+  type SelectedArea = {
   geoid: string;
   county: string;
   location: string;
+
   canopy: number | null;
   heat: number | null;
   svi: number | null;
+
+  priorityScore: number | null;
+  priorityRank: number | null;
+
+  heatContribution: number | null;
+  canopyContribution: number | null;
+  vulnerabilityContribution: number | null;
+};
+type PriorityArea = {
+  geoid: string;
+  county: string;
+  score: number;
+  rank: number;
 };
 
 function numberOrNull(value: unknown): number | null {
@@ -99,6 +117,11 @@ export default function ArizonaMap() {
 
   const [comparison, setComparison] =
     useState<SelectedArea[]>([]);
+  const [topPriorities, setTopPriorities] =
+    useState<PriorityArea[]>([]);
+
+const [showTopPriorities, setShowTopPriorities] =
+  useState(false);
 
   useEffect(() => {
     console.log(
@@ -249,7 +272,7 @@ export default function ArizonaMap() {
         );
 
         const response = await fetch(
-          "/data/arizona_shadesignal.geojson"
+          "/data/arizona_shadesignal_priority.geojson"
         );
 
         console.log(
@@ -283,7 +306,60 @@ export default function ArizonaMap() {
             "Arizona GeoJSON contains no features."
           );
         }
+        const priorityAreas: PriorityArea[] =
+  geojson.features
+    .map(
+      (feature: {
+        properties?: Record<string, unknown>;
+      }) => {
+        const p = feature.properties;
 
+        if (!p) {
+          return null;
+        }
+
+        const score = numberOrNull(
+          p.priority_score
+        );
+
+        const rank = numberOrNull(
+          p.priority_rank
+        );
+
+        if (
+          score === null ||
+          rank === null
+        ) {
+          return null;
+        }
+
+        return {
+          geoid: String(
+            p.GEOID ?? ""
+          ),
+
+          county: String(
+            p.COUNTY ?? "Arizona"
+          ),
+
+          score,
+          rank,
+        };
+      }
+    )
+    .filter(
+      (
+        area: PriorityArea | null
+      ): area is PriorityArea =>
+        area !== null
+    )
+    .sort(
+      (a: PriorityArea, b: PriorityArea) =>
+        a.rank - b.rank
+    )
+    .slice(0, 10);
+
+setTopPriorities(priorityAreas);
         map.addSource(
           "arizona-tracts",
           {
@@ -453,39 +529,58 @@ export default function ArizonaMap() {
 
             const p =
               feature.properties;
+setShowTopPriorities(false);
+        setSelectedArea({
+  geoid: String(
+    p.GEOID ?? ""
+  ),
 
-            setSelectedArea({
-              geoid: String(
-                p.GEOID ?? ""
-              ),
+  county: String(
+    p.COUNTY ?? "Arizona"
+  ),
 
-              county: String(
-                p.COUNTY ??
-                  "Arizona"
-              ),
+  location: String(
+    p.LOCATION ??
+      "Selected Arizona census tract"
+  ),
 
-              location: String(
-                p.LOCATION ??
-                  "Selected Arizona census tract"
-              ),
+  canopy: numberOrNull(
+    p.canopy_pct
+  ),
 
-              canopy:
-                numberOrNull(
-                  p.canopy_pct
-                ),
+  heat: numberOrNull(
+    p.summer_lst_c
+  ),
 
-              heat:
-                numberOrNull(
-                  p.summer_lst_c
-                ),
+  svi: numberOrNull(
+    p.svi
+  ),
 
-              svi:
-                numberOrNull(
-                  p.svi
-                ),
-            });
-          }
+  priorityScore: numberOrNull(
+    p.priority_score
+  ),
+
+  priorityRank: numberOrNull(
+    p.priority_rank
+  ),
+
+  heatContribution: numberOrNull(
+    p.heat_contribution
+  ),
+
+  canopyContribution: numberOrNull(
+    p.canopy_contribution
+  ),
+
+  vulnerabilityContribution: numberOrNull(
+    p.vulnerability_contribution
+  ),
+});
+  
+ }
         );
+
+      
 
         map.on(
           "mouseenter",
@@ -648,6 +743,39 @@ export default function ArizonaMap() {
         ]
       );
     }
+    if (viewMode === "priority") {
+  map.setPaintProperty(
+    "tract-fill",
+    "fill-color",
+    [
+      "interpolate",
+      ["linear"],
+      [
+        "coalesce",
+        ["get", "priority_score"],
+        0,
+      ],
+
+      0,
+      "#edf4df",
+
+      0.2,
+      "#d4e6a3",
+
+      0.4,
+      "#f0d36c",
+
+      0.6,
+      "#ee9958",
+
+      0.8,
+      "#d45443",
+
+      1,
+      "#7f1d1d",
+    ]
+  );
+}
   }, [viewMode]);
 
   const interpretation =
@@ -738,12 +866,147 @@ const removeFromComparison = (
         </strong>
       </div>
 
+      {viewMode === "priority" && (
+  <>
+        <button
+  type="button"
+  onClick={() =>
+    setShowTopPriorities(
+      !showTopPriorities
+    )
+  }
+  style={{
+    position: "absolute",
+    top: 92,
+    right: 24,
+    zIndex: 20,
+    border: "1px solid rgba(255,255,255,0.25)",
+    borderRadius: 999,
+    padding: "10px 16px",
+    background: "#17231c",
+    color: "#ffffff",
+    fontSize: 11,
+    fontWeight: 700,
+    letterSpacing: "0.08em",
+    cursor: "pointer",
+  }}
+>
+  {showTopPriorities
+    ? "CLOSE PRIORITIES"
+    : "TOP PRIORITIES"}
+</button>
+
+{showTopPriorities && (
+  <div
+    style={{
+      position: "absolute",
+      top: 140,
+      right: 24,
+      zIndex: 20,
+      width: 320,
+      maxHeight: 480,
+      overflowY: "auto",
+      padding: 18,
+      borderRadius: 18,
+      background: "rgba(18, 30, 23, 0.96)",
+      color: "#ffffff",
+      boxShadow:
+        "0 16px 40px rgba(0,0,0,0.28)",
+    }}
+      
+  >
+    <div
+      style={{
+        marginBottom: 14,
+      }}
+    >
+      <strong
+        style={{
+          display: "block",
+          fontSize: 13,
+          letterSpacing: "0.08em",
+        }}
+      >
+        TOP SCREENING PRIORITIES
+      </strong>
+
+      <small
+        style={{
+          opacity: 0.7,
+        }}
+      >
+        Highest-ranked Arizona census tracts
+      </small>
+    </div>
+
+    {topPriorities.map((area) => (
+      <div
+        key={area.geoid}
+        style={{
+          padding: "10px 0",
+          borderTop:
+            "1px solid rgba(255,255,255,0.12)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <strong>
+            #{area.rank.toFixed(0)}
+          </strong>
+
+          <strong>
+            {area.score.toFixed(3)}
+          </strong>
+        </div>
+
+        <div
+          style={{
+            marginTop: 3,
+            fontSize: 12,
+          }}
+        >
+          {area.county}
+        </div>
+
+        <small
+          style={{
+            opacity: 0.65,
+          }}
+        >
+          GEOID {area.geoid}
+        </small>
+      </div>
+    ))}
+
+    <small
+      style={{
+        display: "block",
+        marginTop: 14,
+        lineHeight: 1.5,
+        opacity: 0.65,
+      }}
+    >
+      Screening priorities use 40% heat,
+      30% canopy deficit, and 30% social
+      vulnerability. Ranking does not constitute
+      a planting recommendation.
+    </small>
+  </div>
+)}
+ </>
+)}
       {/* MAP LEGEND */}
 <div className="mapLegend">
   <span className="legendTitle">
     {viewMode === "heat" && "SUMMER SURFACE HEAT"}
     {viewMode === "canopy" && "TREE CANOPY"}
     {viewMode === "vulnerability" && "SOCIAL VULNERABILITY"}
+    {viewMode === "priority" && "SCREENING PRIORITY"}
   </span>
 
   {viewMode === "heat" && (
@@ -790,6 +1053,24 @@ const removeFromComparison = (
       <small>CDC/ATSDR SVI · 2022</small>
     </>
   )}
+
+  {viewMode === "priority" && (
+  <>
+    <div className="legendGradient priorityGradient" />
+
+    <div className="legendValues">
+      <span>0</span>
+      <span>0.25</span>
+      <span>0.50</span>
+      <span>0.75</span>
+      <span>1.0</span>
+    </div>
+
+    <small>
+      Screening score · Heat 40% · Canopy 30% · SVI 30%
+    </small>
+  </>
+)}
 </div>
       {/* VIEW SWITCHER */}
       <div className="mapViewSwitcher">
@@ -838,6 +1119,19 @@ const removeFromComparison = (
           >
             VULNERABILITY
           </button>
+
+        <button
+  className={
+    viewMode === "priority"
+      ? "active"
+      : ""
+  }
+  onClick={() =>
+    setViewMode("priority")
+  }
+>
+  PRIORITY
+</button>
         </div>
 
       </div>
@@ -991,7 +1285,66 @@ const removeFromComparison = (
 
             </div>
 
+        {viewMode === "priority" && (
+  <>
+          {/* PRIORITY SCORE */}
+<div className="indicatorBlock">
+  <span>
+    SCREENING PRIORITY
+  </span>
 
+  <strong>
+    {selectedArea.priorityScore !== null
+      ? selectedArea.priorityScore.toFixed(3)
+      : "Data unavailable"}
+  </strong>
+
+  <small>
+    {selectedArea.priorityRank !== null
+      ? `Statewide rank #${selectedArea.priorityRank.toFixed(0)} of 1,711 scored tracts`
+      : "Rank unavailable"}
+  </small>
+</div>
+{/* PRIORITY EXPLANATION */}
+{selectedArea.priorityScore !== null && (
+  <div className="interpretation">
+    <span>
+      WHY THIS SCORE?
+    </span>
+
+    <ul>
+      <li>
+        Heat contribution:{" "}
+        {selectedArea.heatContribution !== null
+          ? selectedArea.heatContribution.toFixed(3)
+          : "N/A"}
+        {" "}· weight 40%
+      </li>
+
+      <li>
+        Canopy-deficit contribution:{" "}
+        {selectedArea.canopyContribution !== null
+          ? selectedArea.canopyContribution.toFixed(3)
+          : "N/A"}
+        {" "}· weight 30%
+      </li>
+
+      <li>
+        Vulnerability contribution:{" "}
+        {selectedArea.vulnerabilityContribution !== null
+          ? selectedArea.vulnerabilityContribution.toFixed(3)
+          : "N/A"}
+        {" "}· weight 30%
+      </li>
+    </ul>
+
+    <small>
+      Contributions sum to the screening priority score.
+    </small>
+  </div>
+    )}
+  </>
+)}
             {/* COVERAGE */}
             <div className="coverageBlock">
 
@@ -1175,6 +1528,25 @@ const removeFromComparison = (
                   : "N/A"}
               </b>
             </div>
+            <div>
+  <small>PRIORITY</small>
+
+  <b>
+    {area.priorityScore !== null
+      ? area.priorityScore.toFixed(3)
+      : "N/A"}
+  </b>
+</div>
+
+<div>
+  <small>RANK</small>
+
+  <b>
+    {area.priorityRank !== null
+      ? `#${area.priorityRank.toFixed(0)}`
+      : "N/A"}
+  </b>
+</div>
           </div>
         ))}
       </div>

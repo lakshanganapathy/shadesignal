@@ -1448,7 +1448,17 @@ a {
     #7f1d1d
   );
 }
-
+.priorityGradient {
+  background: linear-gradient(
+    90deg,
+    #edf4df 0%,
+    #d4e6a3 20%,
+    #f0d36c 40%,
+    #ee9958 60%,
+    #d45443 80%,
+    #7f1d1d 100%
+  );
+}
 .canopyGradient {
   background: linear-gradient(
     to right,
