@@ -89,19 +89,47 @@ ShadeSignal does not use SVI to characterize individual people or households,
 and a higher SVI value should not by itself be interpreted as an instruction
 to perform a particular intervention.
 
-## 3. U.S. Census Bureau — TIGER/Line
+## 3. U.S. Census Bureau — TIGER/Line Census Tracts
 
 **Provider:** U.S. Census Bureau
 
-**Dataset:** TIGER/Line geographic boundaries
+**Dataset:** TIGER/Line Census Tract boundaries
 
-**Use in ShadeSignal:**  
-Census geographic boundaries are used to associate and visualize information
-at geographic areas such as census tracts.
+**Year:** 2022
 
-**Important limitation:**  
-Geographic boundaries provide spatial organization and do not themselves
-represent environmental conditions or community need.
+**Geography:** Arizona census tracts
+
+**Local source file:** `tl_2022_04_tract.shp`
+
+**Official source:**
+
+https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2022.html
+
+**Accessed:** November 2026
+
+### Use in ShadeSignal
+
+ShadeSignal uses the 2022 Arizona census-tract boundaries as the common
+geographic framework for the analysis.
+
+The tract boundaries are used by multiple processing steps, including:
+
+- defining the Arizona analysis extent;
+- aggregating tree-canopy information by tract;
+- aggregating heat-related information by tract;
+- joining tract-level datasets; and
+- creating geographic outputs for visualization.
+
+The tract identifier provides the geographic key used to connect environmental
+and community-context information.
+
+### Important limitation
+
+TIGER/Line files provide geographic boundaries and identifiers. They do not
+themselves contain environmental measurements or social-vulnerability scores.
+
+Census tracts are also larger geographic units, so tract-level results should
+not be interpreted as exact street-level conditions.
 
 ## 4. Combined Demonstration Dataset
 
