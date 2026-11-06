@@ -6,40 +6,88 @@ to build the ShadeSignal demonstration.
 ShadeSignal is an exploratory climate-data project. It is not an official
 municipal heat-risk assessment or tree-planting plan.
 
-## 1. U.S. Forest Service — Tree Canopy Cover
+## 1. USDA Forest Service — NLCD Tree Canopy Cover
 
-**Provider:** U.S. Forest Service (USFS)
+**Provider:** USDA Forest Service
 
-**Use in ShadeSignal:**  
-Tree-canopy information is used to represent vegetation/tree-cover conditions
-within the demonstration area.
+**Dataset / service:** NLCD Tree Canopy Cover (TCC), CONUS ImageServer
 
-ShadeSignal uses canopy information as one input for exploring locations where
-additional shade or tree-related interventions may be worth investigating.
+**Year requested:** 2022
 
-**Data type:** Public geospatial/raster data.
+**Official service endpoint:**
 
-**Important limitation:**  
-Canopy coverage does not by itself measure heat exposure, cooling benefit,
-tree health, planting feasibility, or the suitability of a location for a new
-tree.
+https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer
 
-## 2. CDC/ATSDR Social Vulnerability Index
+**Accessed:** November 2026
+
+### Use in ShadeSignal
+
+ShadeSignal requests the 2022 tree-canopy raster for the Arizona geographic
+extent from the USDA Forest Service ImageServer.
+
+The Arizona extent is derived from Census tract boundaries and the canopy
+raster is saved locally as:
+
+`arizona_tree_canopy_2022.tif`
+
+The raster is subsequently processed and aggregated to census tracts for use
+in the ShadeSignal demonstration.
+
+### Important limitation
+
+Tree-canopy cover is one environmental indicator. It does not by itself
+measure heat exposure, cooling benefit, tree health, planting feasibility,
+or whether a particular location is suitable for additional trees.
+
+## 2. CDC/ATSDR — Social Vulnerability Index
 
 **Provider:** Centers for Disease Control and Prevention / Agency for Toxic
 Substances and Disease Registry (CDC/ATSDR)
 
 **Dataset:** Social Vulnerability Index (SVI)
 
-**Version used:** 2020
+**Local source file:** `ARIZONA.csv`
 
-**Use in ShadeSignal:**  
-SVI information is used to provide community-level social-vulnerability
-context alongside environmental information.
+**Official source:**
 
-**Important limitation:**  
-SVI is a population-level screening dataset. ShadeSignal does not use it to
-make claims about individual residents or households.
+https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html
+
+**Accessed:** November 2026
+
+### Use in ShadeSignal
+
+ShadeSignal uses census-tract Social Vulnerability Index information to add
+community-level context to the tree-canopy analysis.
+
+The processing pipeline retains:
+
+- `FIPS` — census tract identifier;
+- `COUNTY`;
+- `LOCATION`; and
+- `RPL_THEMES` — overall SVI percentile ranking.
+
+The SVI data is joined to the canopy dataset using the 11-digit census tract
+identifier.
+
+The resulting derived dataset is saved as:
+
+`canopy_svi_by_tract.csv`
+
+### Missing and invalid values
+
+The processing pipeline treats `RPL_THEMES` values outside the valid 0–1
+range as unavailable data.
+
+Negative CDC values such as `-999` are therefore converted to missing values
+rather than being interpreted as vulnerability scores.
+
+### Important limitation
+
+SVI is a population-level screening measure.
+
+ShadeSignal does not use SVI to characterize individual people or households,
+and a higher SVI value should not by itself be interpreted as an instruction
+to perform a particular intervention.
 
 ## 3. U.S. Census Bureau — TIGER/Line
 
