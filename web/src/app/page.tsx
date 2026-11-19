@@ -126,10 +126,10 @@ export default function Home() {
           </div>
 
           <p>
-            Explore Arizona census tracts using three public-data
-            indicators. Switch between surface heat, tree canopy,
-            and social vulnerability, then select a tract to inspect
-            the underlying values and data sources.
+            Compare summer surface heat, tree canopy, and social
+            vulnerability, or switch to the optional weighted screening
+            score. Select a tract to inspect its values, data coverage,
+            and sources. Score assumptions and weights are explained below.
           </p>
         </div>
 
