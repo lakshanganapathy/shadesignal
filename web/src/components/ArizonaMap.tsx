@@ -496,12 +496,15 @@ setTopPriorities(priorityAreas);
         );
 
         if (!bounds.isEmpty()) {
+          const compactMap =
+            map.getContainer().clientWidth <= 800;
+
           map.fitBounds(bounds, {
   padding: {
     top: 45,
     bottom: 45,
-    left: 70,
-    right: 420,
+    left: compactMap ? 24 : 70,
+    right: compactMap ? 24 : 420,
   },
   duration: 1000,
   maxZoom: 7.2,

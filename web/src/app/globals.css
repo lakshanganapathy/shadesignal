@@ -699,7 +699,9 @@ a {
 
 @media (max-width: 800px) {
   .nav {
-    grid-template-columns: 1fr auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .navLinks {
@@ -710,13 +712,33 @@ a {
     padding-top: 150px;
   }
 
-  .hero h1 {
-    font-size: clamp(58px, 17vw, 100px);
+  .navTag {
+    display: none;
+  }
+
+  .heroEyebrow {
+    max-width: 100%;
+    font-size: 9px;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
   }
 
   .heroBottom {
+    width: 100%;
+    min-width: 0;
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .heroBottom p {
+    width: calc(100vw - 44px);
+    min-width: 0;
+    max-width: calc(100vw - 44px);
+    overflow-wrap: break-word;
+  }
+
+  .heroBottom .exploreButton {
+    align-self: flex-start;
   }
 
   .heroMeta {
@@ -798,15 +820,26 @@ a {
     flex-direction: column;
     gap: 10px;
   }
+
+  .screeningNote {
+    flex-wrap: wrap;
+    font-size: 8px;
+    line-height: 1.5;
+  }
     .hero {
+    width: 100%;
+    min-width: 0;
     min-height: 100svh;
     padding-left: 22px;
     padding-right: 22px;
   }
 
   .hero h1 {
-    font-size: clamp(52px, 16vw, 82px);
-    line-height: 0.82;
+    width: 100%;
+    min-width: 0;
+    font-size: clamp(32px, 9.5vw, 48px);
+    line-height: 0.88;
+    letter-spacing: -0.06em;
   }
 
   .statement {
