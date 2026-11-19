@@ -8,6 +8,7 @@
   --accent: #b9f26c;
   --paper: #f1f0e9;
   --paper-ink: #172019;
+  --content-gap: clamp(56px, 6vw, 88px);
 }
 
 * {
@@ -344,7 +345,7 @@ a {
 /* WORKFLOW */
 
 .researchFlow {
-  margin-top: 110px;
+  margin-top: var(--content-gap);
 
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -406,7 +407,7 @@ a {
 /* PINN */
 
 .pinnPanel {
-  margin-top: 120px;
+  margin-top: var(--content-gap);
   padding: 65px 0 10px;
 
   display: grid;
@@ -500,7 +501,7 @@ a {
 /* DATA CARDS */
 
 .dataGrid {
-  margin-top: 100px;
+  margin-top: var(--content-gap);
 
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -588,8 +589,8 @@ a {
 /* DATA BOUNDARY */
 
 .dataBoundary {
-  margin-top: 90px;
-  padding: 45px 0 90px;
+  margin-top: calc(var(--content-gap) - 24px);
+  padding: 24px 0 64px;
 
   display: grid;
   grid-template-columns: 0.5fr 1.5fr;
