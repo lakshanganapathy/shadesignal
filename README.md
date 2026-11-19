@@ -31,6 +31,7 @@ The application allows users to:
 - Identify reasons a location may merit further investigation
 - Compare up to three candidate census tracts side by side
 - Review data coverage before interpreting a location
+- Explore an optional, transparent screening score with visible criteria weights
 - Consider additional field-verification requirements before action
 
 ## Public Data Sources
@@ -145,7 +146,7 @@ Tree canopy
 Social vulnerability
 ```
 
-The comparison intentionally exposes the individual indicators rather than hiding them behind an unexplained ranking.
+The comparison exposes the individual indicators alongside an optional screening score. The score is calculated from normalized heat (higher values increase the score), canopy deficit (lower canopy increases the score), and social vulnerability (higher values increase the score), weighted 40%, 30%, and 30% respectively. Min-max normalization is performed across Arizona tracts with complete values for all three indicators. Tracts missing any input are not scored. Scores and ranks can change when the statewide dataset changes; they are not validated measures of need or planting recommendations.
 
 For example, two locations can have similar surface temperatures while having substantially different canopy coverage or social vulnerability.
 
@@ -304,7 +305,7 @@ Implemented:
 
 Planned:
 
-- [ ] Transparent multi-indicator screening methodology
+- [x] Transparent multi-indicator screening methodology and visible score contributions
 - [ ] Candidate shortlist export
 - [ ] Downloadable comparison results
 - [ ] Improved map legends and responsive behavior
@@ -346,7 +347,7 @@ ShadeSignal currently has several important limitations:
 5. The three indicators currently represent different source years.
 6. Missing source observations may result in incomplete indicator coverage for some tracts.
 7. ShadeSignal does not currently evaluate parcel ownership, water availability, utilities, planting feasibility, or species selection.
-8. The current MVP does not produce an official planting-priority recommendation.
+8. The screening score is a relative comparison of the included Arizona tracts, not an official planting-priority recommendation.
 
 ## Purpose
 

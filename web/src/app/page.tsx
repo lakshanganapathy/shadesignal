@@ -258,11 +258,21 @@ export default function Home() {
             </p>
 
             <p>
-              The current MVP displays the indicators separately
-              rather than hiding them behind a single unexplained
-              ranking. A transparent comparison methodology can be
-              added after indicator distributions and assumptions
-              are validated.
+              The explorer also includes an optional screening score.
+              It min-max normalizes heat (higher is more), canopy
+              deficit (lower canopy is more), and SVI (higher is more)
+              across Arizona tracts with all three values, then combines
+              them with visible weights: 40%, 30%, and 30%. The score is
+              a transparent way to compare this dataset, not a validated
+              measure of need or a planting recommendation.
+            </p>
+
+            <p>
+              Tracts missing any of the three inputs are left unscored.
+              Because the values are normalized against the statewide
+              dataset, scores and ranks can change when source data or
+              the set of scored tracts changes. The map keeps the
+              underlying indicators available for independent review.
             </p>
 
             <div className="researchNotice">
@@ -341,6 +351,10 @@ export default function Home() {
                 <strong>Arizona</strong>
               </div>
             </div>
+
+            <a className="sourceLink" href="https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer" target="_blank" rel="noreferrer">
+              View USDA canopy data service <span aria-hidden="true">↗</span>
+            </a>
           </motion.div>
 
 
@@ -385,6 +399,10 @@ export default function Home() {
                 <strong>1 km</strong>
               </div>
             </div>
+
+            <a className="sourceLink" href="https://lpdaac.usgs.gov/products/mod11a2v061/" target="_blank" rel="noreferrer">
+              View NASA MODIS product details <span aria-hidden="true">↗</span>
+            </a>
           </motion.div>
 
 
@@ -428,6 +446,10 @@ export default function Home() {
                 <strong>0–1</strong>
               </div>
             </div>
+
+            <a className="sourceLink" href="https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html" target="_blank" rel="noreferrer">
+              View CDC/ATSDR SVI documentation <span aria-hidden="true">↗</span>
+            </a>
           </motion.div>
 
         </div>
@@ -455,12 +477,18 @@ export default function Home() {
             <span>
               Arizona shade-screening explorer
             </span>
+            <a href="https://github.com/lakshanganapathy/shadesignal" target="_blank" rel="noreferrer">
+              Source code
+            </a>
           </div>
 
           <div>
             <span>Real public data.</span>
             <span>Transparent methods.</span>
             <span>Field verification required.</span>
+            <a href="https://github.com/lakshanganapathy/shadesignal/issues/new" target="_blank" rel="noreferrer">
+              Send feedback
+            </a>
           </div>
         </footer>
 
